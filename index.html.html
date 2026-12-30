@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOT Trading — Chart Workspace</title>
+  <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root{--bg:#0b1020;--panel:#111a2e;--panel2:#16213a;--line:#263653;--text:#e8eefb;--muted:#91a0ba;--accent:#61d6b3;--red:#ff6b78}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+    header{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#0e1628}
+    .brand{font-size:19px;font-weight:800;letter-spacing:.4px}.brand span{color:var(--accent)}
+    .status{color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 62px)}
+    aside{border-right:1px solid var(--line);padding:18px 14px;background:var(--panel)}
+    .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:8px 8px 10px}
+    button,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer}
+    button:hover,select:hover{border-color:var(--accent)} button.active{background:#173b3a;border-color:var(--accent);color:#b9ffeb}
+    .tool{display:block;width:100%;text-align:left;margin:6px 0}.hint{font-size:12px;color:var(--muted);margin:12px 8px}
+    main{padding:18px;min-width:0}.topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+    .symbol{font-size:20px;font-weight:750;margin-right:10px}.price{font-size:15px;color:var(--accent);font-weight:700}
+    .spacer{flex:1}.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .charthead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .charthead strong{font-size:14px}.charthead small{color:var(--muted)}
+    #chart{height:540px;width:100%}.notice{padding:10px 14px;border-top:1px solid var(--line);color:#f3c979;font-size:12px;background:#171d2b}
+    .lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+    .card h3{margin:0 0 8px;font-size:13px}.card p{margin:0;color:var(--muted);font-size:12px}
+    .tag{display:inline-block;padding:3px 7px;border-radius:5px;background:#1b2942;color:#aebed8;font-size:11px;margin:2px}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.toolrow{display:flex;flex-wrap:wrap;gap:6px}.tool{width:auto;margin:0}#chart{height:420px}.lower{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header><div class="brand">DOT <span>TRADING</span></div><div class="status">Bepul chart workspace · Prototype 0.1</div></header>
+<div class="layout">
+  <aside>
+    <div class="label">Instrumentlar</div>
+    <select id="symbol" style="width:100%">
+      <option value="XAUUSD">XAUUSD · Gold</option><option value="EURUSD">EURUSD</option><option value="GBPUSD">GBPUSD</option><option value="BTCUSD">BTCUSD</option>
+    </select>
+    <div class="label" style="margin-top:24px">Indikatorlar</div>
+    <button class="tool active" id="ema20">✓ EMA 20</button>
+    <button class="tool active" id="ema50">✓ EMA 50</button>
+    <button class="tool" id="rsi">＋ RSI (keyingi bosqich)</button>
+    <button class="tool" id="macd">＋ MACD (keyingi bosqich)</button>
+    <div class="label" style="margin-top:24px">Chizish vositalari</div>
+    <button class="tool" id="trend">／ Trendline</button>
+    <button class="tool" id="clear">⌫ Chiziqlarni tozalash</button>
+    <p class="hint" id="drawhint">Trendline: tugmani yoqing, grafikda 2 ta nuqtani bosing.</p>
+  </aside>
+  <main>
+    <div class="topbar">
+      <span class="symbol" id="symbolTitle">XAUUSD</span><span class="price" id="price">Demo data</span><span class="spacer"></span>
+      <button class="tf active" data-tf="5">5m</button><button class="tf" data-tf="15">15m</button><button class="tf" data-tf="60">1H</button><button class="tf" data-tf="240">4H</button><button class="tf" data-tf="D">1D</button>
+    </div>
+    <section class="chartbox">
+      <div class="charthead"><strong id="chartTitle">Gold / US Dollar</strong><small>· Candlestick · EMA overlays</small><span class="spacer"></span><span class="tag">DEMO MODE</span></div>
+      <div id="chart"></div>
+      <div class="notice">Muhim: hozirgi grafik namuna (demo) ma’lumotlarida ishlaydi — bu jonli bozor narxi emas. Real XAUUSD feed keyingi bosqichda ulanadi.</div>
+    </section>
+    <div class="lower">
+      <div class="card"><h3>📌 Ish maydoni</h3><p>Hozir EMA 20/50 va trendline vositasi tayyor. Keyingi bosqichda real narx feedi, RSI/MACD paneli va saqlanadigan chizmalarni qo‘shamiz.</p></div>
+      <div class="card"><h3>🧭 Bizning yo‘l xaritamiz</h3><p><span class="tag">1 · Chart</span><span class="tag">2 · Live data</span><span class="tag">3 · Indicators</span><span class="tag">4 · Drawing tools</span><span class="tag">5 · Save layouts</span></p></div>
+    </div>
+  </main>
+</div>
+<script>
+(() => {
+  const el = document.getElementById('chart');
+  const chart = LightweightCharts.createChart(el, {
+    layout:{background:{type:'solid',color:'#111a2e'},textColor:'#91a0ba'},
+    grid:{vertLines:{color:'#1b2940'},horzLines:{color:'#1b2940'}},
+    rightPriceScale:{borderColor:'#263653'},timeScale:{borderColor:'#263653',timeVisible:true,secondsVisible:false},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+    handleScroll:true,handleScale:true
+  });
+  const candles = chart.addSeries(LightweightCharts.CandlestickSeries,{upColor:'#61d6b3',downColor:'#ff6b78',borderUpColor:'#61d6b3',borderDownColor:'#ff6b78',wickUpColor:'#61d6b3',wickDownColor:'#ff6b78'});
+  const ema20 = chart.addSeries(LightweightCharts.LineSeries,{color:'#f2c66d',lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+  const ema50 = chart.addSeries(LightweightCharts.LineSeries,{color:'#72a7ff',lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+  let trendMode=false, firstPoint=null, trendLines=[];
+  function makeData(n=180, step=300, base=2350) {
+    let out=[], value=base, now=Math.floor(Date.now()/1000/step)*step - n*step;
+    for(let i=0;i<n;i++){
+      let drift=Math.sin(i/13)*.45+(Math.random()-.48)*1.5;
+      let open=value, close=Math.max(1,open+drift), high=Math.max(open,close)+Math.random()*1.2, low=Math.min(open,close)-Math.random()*1.2;
+      out.push({time:now+i*step,open:+open.toFixed(2),high:+high.toFixed(2),low:+low.toFixed(2),close:+close.toFixed(2)}); value=close;
+    } return out;
+  }
+  function calcEma(data,period){let k=2/(period+1),prev=data[0].close;return data.map((d,i)=>{prev=i===0?d.close:d.close*k+prev*(1-k);return {time:d.time,value:+prev.toFixed(3)}})}
+  let currentData=[];
+  function load(tf){
+    const step=tf==='D'?86400:Number(tf)*60, base=document.getElementById('symbol').value==='XAUUSD'?2350:1.08;
+    currentData=makeData(180,step,base); candles.setData(currentData); ema20.setData(calcEma(currentData,20));ema50.setData(calcEma(currentData,50));chart.timeScale().fitContent();
+    document.getElementById('price').textContent='Demo: '+currentData[currentData.length-1].close;
+    document.getElementById('chartTitle').textContent=document.getElementById('symbol').value==='XAUUSD'?'Gold / US Dollar':'Market chart';
+    ema20.applyOptions({visible:document.getElementById('ema20').classList.contains('active')});
+    ema50.applyOptions({visible:document.getElementById('ema50').classList.contains('active')});
+    trendLines.forEach(s=>chart.removeSeries(s));trendLines=[];firstPoint=null;
+  }
+  document.querySelectorAll('.tf').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tf').forEach(x=>x.classList.remove('active'));b.classList.add('active');load(b.dataset.tf)}));
+  document.getElementById('symbol').addEventListener('change',()=>{document.getElementById('symbolTitle').textContent=document.getElementById('symbol').value;load(document.querySelector('.tf.active').dataset.tf)});
+  ['ema20','ema50'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{e.currentTarget.classList.toggle('active');e.currentTarget.textContent=(e.currentTarget.classList.contains('active')?'✓ ':'＋ ')+id.toUpperCase().replace('EMA','EMA ');(id==='ema20'?ema20:ema50).applyOptions({visible:e.currentTarget.classList.contains('active')})}));
+  document.getElementById('trend').addEventListener('click',e=>{trendMode=!trendMode;firstPoint=null;e.currentTarget.classList.toggle('active',trendMode);document.getElementById('drawhint').textContent=trendMode?'Trendline: grafikda boshlanish va tugash nuqtasini bosing.':'Trendline rejimi o‘chirildi.'});
+  document.getElementById('clear').addEventListener('click',()=>{trendLines.forEach(s=>chart.removeSeries(s));trendLines=[];firstPoint=null});
+  ['rsi','macd'].forEach(id=>document.getElementById(id).addEventListener('click',()=>alert(id.toUpperCase()+' keyingi bosqichda qo‘shiladi.')));
+  chart.subscribeClick(param=>{
+    if(!trendMode||!param.time||!param.point)return;
+    const price= candles.coordinateToPrice(param.point.y); if(price===null)return;
+    if(!firstPoint){firstPoint={time:param.time,price};document.getElementById('drawhint').textContent='Birinchi nuqta olindi. Endi ikkinchi nuqtani bosing.';}
+    else {const line=chart.addSeries(LightweightCharts.LineSeries,{color:'#61d6b3',lineWidth:2,priceLineVisible:false,lastValueVisible:false});line.setData([{time:firstPoint.time,value:firstPoint.price},{time:param.time,value:price}].sort((a,b)=>a.time-b.time));trendLines.push(line);firstPoint=null;document.getElementById('drawhint').textContent='Trendline chizildi. Yana chizishingiz mumkin.';}
+  });
+  new ResizeObserver(entries=>{if(entries[0])chart.applyOptions({width:entries[0].contentRect.width})}).observe(el);
+  load('5');
+})();
+</script>
+</body>
+</html>
